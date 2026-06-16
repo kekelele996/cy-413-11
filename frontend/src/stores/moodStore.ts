@@ -6,7 +6,7 @@ interface MoodState {
   moods: Mood[];
   trend: MoodTrendPoint[];
   loading: boolean;
-  loadMoods: () => Promise<void>;
+  loadMoods: (params?: { start_date?: string; end_date?: string }) => Promise<void>;
   loadTrend: () => Promise<void>;
   createMood: (payload: MoodPayload) => Promise<void>;
 }
@@ -15,10 +15,10 @@ export const useMoodStore = create<MoodState>((set, get) => ({
   moods: [],
   trend: [],
   loading: false,
-  loadMoods: async () => {
+  loadMoods: async (params) => {
     set({ loading: true });
     try {
-      const moods = await moodApi.getMoods();
+      const moods = await moodApi.getMoods(params);
       set({ moods });
     } finally {
       set({ loading: false });
@@ -29,8 +29,8 @@ export const useMoodStore = create<MoodState>((set, get) => ({
     set({ trend });
   },
   createMood: async (payload) => {
-    const mood = await moodApi.createMood(payload);
-    set({ moods: get().moods.filter((item) => item.id !== mood.id) });
+    await moodApi.createMood(payload);
+    await get().loadMoods();
     await get().loadTrend();
   },
 }));

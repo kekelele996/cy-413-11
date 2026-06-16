@@ -1,19 +1,35 @@
 import { Button, DatePicker, Form, Input, Space } from 'antd';
 import dayjs from 'dayjs';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { EmptyState } from '../components/common/EmptyState';
 import { MoodCard } from '../components/common/MoodCard';
 import { MoodSelector } from '../components/common/MoodSelector';
 import { useAuth } from '../hooks/useAuth';
 import { useMoodStore } from '../stores/moodStore';
+import type { Dayjs } from 'dayjs';
 
 export function Moods() {
   const { token } = useAuth();
   const { moods, loadMoods, createMood } = useMoodStore();
+  const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs());
 
   useEffect(() => {
     if (token) loadMoods();
   }, [token, loadMoods]);
+
+  const handleFilter = () => {
+    if (selectedDate) {
+      const dateStr = selectedDate.format('YYYY-MM-DD');
+      loadMoods({ start_date: dateStr, end_date: dateStr });
+    } else {
+      loadMoods();
+    }
+  };
+
+  const handleReset = () => {
+    setSelectedDate(dayjs());
+    loadMoods();
+  };
 
   return (
     <main className="page">
@@ -28,14 +44,18 @@ export function Moods() {
           <h2>日期筛选</h2>
           <Form layout="vertical">
             <Form.Item label="记录日期">
-              <DatePicker defaultValue={dayjs()} style={{ width: '100%' }} />
+              <DatePicker
+                value={selectedDate}
+                onChange={(value) => setSelectedDate(value)}
+                style={{ width: '100%' }}
+              />
             </Form.Item>
             <Form.Item label="关键词">
               <Input placeholder="按备注检索" />
             </Form.Item>
             <Space>
-              <Button type="primary" onClick={() => loadMoods()}>筛选</Button>
-              <Button onClick={() => loadMoods()}>重置</Button>
+              <Button type="primary" onClick={handleFilter}>筛选</Button>
+              <Button onClick={handleReset}>重置</Button>
             </Space>
           </Form>
         </div>

@@ -18,7 +18,7 @@ def list_moods(db: Session, user: User, start_date: date | None = None, end_date
     app_logger.info(LOG_TEMPLATES["MOOD_LIST"].format(user_id=user.id, start_date=start_date, end_date=end_date))
     query = select(Mood).where(Mood.user_id == user.id).order_by(Mood.record_date.desc(), Mood.id.desc())
     if start_date:
-        query = query.where(Mood.record_date > start_date)
+        query = query.where(Mood.record_date >= start_date)
     if end_date:
         query = query.where(Mood.record_date <= end_date)
     return list(db.scalars(query).all())

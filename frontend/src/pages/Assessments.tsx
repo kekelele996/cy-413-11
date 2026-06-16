@@ -21,7 +21,7 @@ export function Assessments() {
     getAssessments(category).then(setItems).catch(() => setItems([]));
   }, [token, category]);
 
-  const canSubmit = useMemo(() => active?.questions.every((question) => answers[question.id] > 1) ?? false, [active, answers]);
+  const canSubmit = useMemo(() => active?.questions.every((question) => answers[question.id] >= 1) ?? false, [active, answers]);
 
   const handleSubmit = async () => {
     if (!active) return;

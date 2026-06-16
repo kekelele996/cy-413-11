@@ -41,7 +41,7 @@ def get_assessment(db: Session, assessment_id: int) -> Assessment:
 
 def submit_assessment(db: Session, user: User, assessment_id: int, payload: AssessmentSubmit) -> UserAssessment:
     assessment = get_assessment(db, assessment_id)
-    score = sum(int(value) - 1 for value in payload.answers.values())
+    score = sum(int(value) for value in payload.answers.values())
     result_level, suggestion = _score_result(assessment.scoring_rule, score)
     app_logger.info(
         LOG_TEMPLATES["ASSESSMENT_SUBMIT"].format(assessment_id=assessment_id, user_id=user.id, score=score)
